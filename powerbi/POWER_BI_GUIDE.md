@@ -1,7 +1,26 @@
 # Power BI build guide
 
+## ⚡ Quick start: open the ready-made Power BI Project (5 minutes)
+
+The repo contains a generator that writes a complete **Power BI Project (`.pbip`)**: data model, relationships, all DAX measures and 5 report pages.
+
+1. `python scripts/run_pipeline.py` creates the CSVs in `outputs/`
+2. `python scripts/build_pbip.py` creates `powerbi/SupermarketStaffingPlanner.pbip` and its two folders
+3. Open `SupermarketStaffingPlanner.pbip` in **Power BI Desktop** (a 2026 version; older versions may not read this report format)
+4. **Home → Transform data → Edit parameters → `OutputsFolder`**: paste the full path of your `outputs` folder **ending with a backslash**, for example `C:\Users\you\supermarket-staffing-planner\outputs\`
+5. **Close & Apply**, then **Refresh**
+6. Check the result: page *Staffing heatmap* must show **154** for Naypyitaw at 19:00, and the cards must show **2** branch-hours needing extra staff and **5** with spare staff. Page *Overview*: revenue **322,967**, transactions **1,000**, average rating **6.97**
+7. **File → Save as** `powerbi/Supermarket_Staffing_Planner.pbix` if you want a single file, and export page screenshots to `images/dashboard_page1.png` etc.
+
+The pages are: Overview · Staffing heatmap · Weekday × hour · Service quality · Restocking.
+
+The rest of this guide explains how to build the same report **by hand**, which is useful for learning or if your Power BI version can't open the `.pbip`.
+
+---
+
+## Manual build
+
 Build time: about 60–90 minutes in Power BI Desktop (free, Windows).
-Save the result as `powerbi/Supermarket_Staffing_Planner.pbix` and export each page as a PNG into `images/` for the README.
 
 ---
 
