@@ -1,0 +1,5 @@
+outputs/
+images/*.png
+!images/dashboard_*.png
+__pycache__/
+.ipynb_checkpoints/
