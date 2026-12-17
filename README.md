@@ -78,7 +78,7 @@ outputs/*.csv             → loaded into Power BI (star schema + DAX measures)
 
 **SQL techniques used:** CTEs, recursive CTEs (date and hour dimensions), window functions (`AVG() OVER`, `RANK() OVER`, `SUM(SUM()) OVER`), `CASE` logic, star-schema modelling, data-quality checks.
 
-**Power BI:** star schema with 4 dimensions, DAX measures for the Workload Index, a staffing-action measure, dynamic peak-hour KPIs and a conditionally formatted heatmap. Build steps are in [`powerbi/POWER_BI_GUIDE.md`](powerbi/POWER_BI_GUIDE.md) and all measures are in [`powerbi/measures.dax`](powerbi/measures.dax).
+**Power BI:** star schema with 4 dimensions, 19 DAX measures (Workload Index, staffing action, dynamic peak-hour KPIs) and a 5-page report with a conditionally formatted staffing heatmap. `scripts/build_pbip.py` generates the complete **Power BI Project (.pbip)**, validated against Microsoft's PBIR JSON schemas. Steps are in [`powerbi/POWER_BI_GUIDE.md`](powerbi/POWER_BI_GUIDE.md); all measures are listed in [`powerbi/measures.dax`](powerbi/measures.dax).
 
 ## 📂 Repository structure
 
@@ -87,9 +87,10 @@ outputs/*.csv             → loaded into Power BI (star schema + DAX measures)
 | `data/raw/` | Original Kaggle CSV |
 | `sql/` | Staging, star schema and analysis SQL |
 | `scripts/run_pipeline.py` | Runs the SQL pipeline and exports tables for Power BI |
+| `scripts/build_pbip.py` | Generates the Power BI Project (model, DAX measures, 5 report pages) |
 | `scripts/make_charts.py` | Creates PNG versions of the charts in `images/` |
 | `outputs/` | Created by the pipeline: star-schema tables and analysis views as CSV (not stored in the repo) |
-| `powerbi/` | DAX measures, build guide and the `.pbix` dashboard |
+| `powerbi/` | Power BI guide, DAX measures and the generated `.pbip` project |
 | `images/` | Dashboard screenshots (add after building the Power BI report) |
 
 ## ▶️ Run it yourself
@@ -97,10 +98,11 @@ outputs/*.csv             → loaded into Power BI (star schema + DAX measures)
 ```bash
 pip install pandas matplotlib
 python scripts/run_pipeline.py   # builds outputs/supermarket.db and outputs/*.csv
-python scripts/make_charts.py    # creates the charts in images/
+python scripts/build_pbip.py     # creates powerbi/SupermarketStaffingPlanner.pbip
+python scripts/make_charts.py    # optional: PNG charts in images/
 ```
 
-Then open Power BI Desktop and follow [`powerbi/POWER_BI_GUIDE.md`](powerbi/POWER_BI_GUIDE.md).
+Then open `powerbi/SupermarketStaffingPlanner.pbip` in Power BI Desktop, set the `OutputsFolder` parameter and refresh. Details in [`powerbi/POWER_BI_GUIDE.md`](powerbi/POWER_BI_GUIDE.md).
 
 ## ⚠️ Limitations
 
