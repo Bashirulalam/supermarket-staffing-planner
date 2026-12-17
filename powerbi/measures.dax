@@ -1,0 +1,85 @@
+// =====================================================================
+// DAX measures for the Supermarket Staffing Planner
+// Create a table called _Measures (Home > Enter data > empty table) and
+// add each measure below to it (Modeling > New measure).
+// Model: fact_sales[*] -> dim_date[date_key], dim_hour[hour_key],
+//        dim_branch[branch_key], dim_product[product_key]  (all 1:*, single direction)
+// =====================================================================
+
+// ---------- Base measures ----------
+Transactions = COUNTROWS ( fact_sales )
+
+Items Sold = SUM ( fact_sales[quantity] )
+
+Revenue = SUM ( fact_sales[total] )
+
+Gross Income = SUM ( fact_sales[gross_income] )
+
+Avg Rating = AVERAGE ( fact_sales[rating] )
+
+Avg Basket = DIVIDE ( [Revenue], [Transactions] )
+
+// ---------- Workload index: 100 = the branch's average opening hour ----------
+// Works for any filter on hour; keeps the branch filter, removes the hour filter.
+Avg Items per Hour (Branch) =
+AVERAGEX (
+    ALLSELECTED ( dim_hour ),
+    CALCULATE ( [Items Sold] )
+)
+
+Workload Index =
+DIVIDE ( [Items Sold], [Avg Items per Hour (Branch)] ) * 100
+
+Traffic Index =
+DIVIDE (
+    [Transactions],
+    AVERAGEX ( ALLSELECTED ( dim_hour ), CALCULATE ( [Transactions] ) )
+) * 100
+
+// ---------- Staffing action (same thresholds as the SQL view) ----------
+Staffing Action =
+VAR idx = [Workload Index]
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( idx ), BLANK (),
+        idx >= 130, "Peak: add flex staff",
+        idx <= 75,  "Quiet: restock / release staff",
+        "Normal"
+    )
+
+Staff Change =
+VAR idx = [Workload Index]
+RETURN IF ( ISBLANK ( idx ), BLANK (), SWITCH ( TRUE (), idx >= 130, 1, idx <= 75, -1, 0 ) )
+
+// Conditional-formatting helper for the heatmap matrix (use "Field value")
+Heatmap Colour =
+VAR idx = [Workload Index]
+RETURN
+    SWITCH (
+        TRUE (),
+        idx >= 130, "#DC3C3D",
+        idx >= 110, "#F39A9A",
+        idx <= 75,  "#1B64BE",
+        idx <= 90,  "#84B9F3",
+        "#EFEFEF"
+    )
+
+// ---------- KPI cards ----------
+Peak Hour (Items) =
+VAR t = ADDCOLUMNS ( VALUES ( dim_hour[hour_label] ), "@items", [Items Sold] )
+RETURN MAXX ( TOPN ( 1, t, [@items], DESC ), dim_hour[hour_label] )
+
+Quietest Hour (Items) =
+VAR t = ADDCOLUMNS ( VALUES ( dim_hour[hour_label] ), "@items", [Items Sold] )
+RETURN MAXX ( TOPN ( 1, t, [@items], ASC ), dim_hour[hour_label] )
+
+Peak-to-Quiet Ratio =
+VAR t = ADDCOLUMNS ( VALUES ( dim_hour[hour_key] ), "@items", [Items Sold] )
+RETURN DIVIDE ( MAXX ( t, [@items] ), MINX ( t, [@items] ) )
+
+Hours Needing Extra Staff =
+COUNTROWS ( FILTER ( VALUES ( dim_hour[hour_key] ), [Workload Index] >= 130 ) )
+
+Hours With Spare Staff =
+COUNTROWS ( FILTER ( VALUES ( dim_hour[hour_key] ), [Workload Index] <= 75 ) )
