@@ -18,9 +18,9 @@ The data has no staff numbers, so I use **items handled per hour** as a workload
 
 | # | Finding | Evidence |
 |---|---|---|
-| 1 | **Branch B (Naypyitaw) has a sharp evening rush at 19:00**: 255 items, index **154** | 50 sales vs. ~30 in an average hour (Poisson test p < 0.001) |
+| 1 | **Branch B (Mandalay) has a sharp evening rush at 19:00**: 255 items, index **154** | 50 sales vs. ~30 in an average hour (Poisson test p < 0.001) |
 | 2 | Branch B's **quietest hours come right before the rush**: 16:00 (index 47) and 17:00 (index 64) | 3.3× fewer items at 16:00 than at 19:00 |
-| 3 | **Branch C (Mandalay) also peaks at 19:00** (index 133) | |
+| 3 | **Branch C (Naypyitaw) also peaks at 19:00** (index 133) | |
 | 4 | **Branch A (Yangon) is busiest in the morning**; 14:00 and 20:00 are quiet (index 72 / 74) | |
 | 5 | **Busy hours do not lower customer ratings** (6.95 / 7.04 / 6.85 for 1 / 2 / 3+ sales in the same hour) | Spearman ρ = 0.01, p = 0.66 |
 | 6 | Over the whole day, the three branches' hourly patterns are not significantly different | χ² test, p = 0.25 |
@@ -30,14 +30,14 @@ The data has no staff numbers, so I use **items handled per hour** as a workload
 | Branch | 10:00 | 11:00 | 12:00 | 13:00 | 14:00 | 15:00 | 16:00 | 17:00 | 18:00 | 19:00 | 20:00 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | A · Yangon | 114 | 109 | 110 | 108 | 🔵 **72** | 114 | 108 | 93 | 96 | 102 | 🔵 **74** |
-| B · Naypyitaw | 92 | 116 | 90 | 121 | 121 | 115 | 🔵 **47** | 🔵 **64** | 106 | 🔴 **154** | 🔵 **73** |
-| C · Mandalay | 109 | 82 | 100 | 121 | 104 | 88 | 97 | 91 | 83 | 🔴 **133** | 94 |
+| B · Mandalay | 92 | 116 | 90 | 121 | 121 | 115 | 🔵 **47** | 🔵 **64** | 106 | 🔴 **154** | 🔵 **73** |
+| C · Naypyitaw | 109 | 82 | 100 | 121 | 104 | 88 | 97 | 91 | 83 | 🔴 **133** | 94 |
 
 🔴 peak hour (≥ 130): add flexible staff · 🔵 quiet hour (≤ 75): release staff or restock
 
 ```mermaid
 xychart-beta
-    title "Branch B (Naypyitaw): items sold per opening hour"
+    title "Branch B (Mandalay): items sold per opening hour"
     x-axis ["10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"]
     y-axis "Items sold (Jan-Mar 2019)" 0 --> 280
     bar [152, 192, 149, 201, 201, 191, 77, 106, 175, 255, 121]
@@ -47,10 +47,10 @@ xychart-beta
 
 | Branch | Hour | Workload index | Action |
 |---|---|---|---|
-| B · Naypyitaw | 16:00–17:59 | 47 / 64 | Move one person from the till to restocking |
-| B · Naypyitaw | **19:00** | **154** | **Add a flexible staff member** (shift moved from 16:00) |
-| B · Naypyitaw | 20:00 | 73 | Release staff |
-| C · Mandalay | **19:00** | **133** | **Add a flexible staff member** |
+| B · Mandalay | 16:00–17:59 | 47 / 64 | Move one person from the till to restocking |
+| B · Mandalay | **19:00** | **154** | **Add a flexible staff member** (shift moved from 16:00) |
+| B · Mandalay | 20:00 | 73 | Release staff |
+| C · Naypyitaw | **19:00** | **133** | **Add a flexible staff member** |
 | A · Yangon | 14:00, 20:00 | 72 / 74 | Release staff / restock |
 
 For Branch B this is **cost-neutral**: the same hours are worked, just moved from 16:00 to 19:00.
@@ -62,6 +62,29 @@ Because ratings do not drop in busy hours (finding 5), the goal is **shorter que
 | 1 | 686 | 6.95 |
 | 2 | 268 | 7.04 |
 | 3+ | 46 | 6.85 |
+
+## 📊 Power BI dashboard
+
+Five report pages built on the star schema, with slicers for branch, month and weekday/weekend. To open it yourself, download [`powerbi/SupermarketStaffingPlanner_PowerBI.zip`](powerbi/SupermarketStaffingPlanner_PowerBI.zip), unzip it to `C:\` and open the `.pbip` file.
+
+**Staffing heatmap:** workload index per branch and hour, with the hours that need a change listed below
+
+![Staffing heatmap](images/dashboard_staffing_heatmap.png)
+
+**Overview:** KPIs and items sold per hour for each branch
+
+![Overview](images/dashboard_overview.png)
+
+<details>
+<summary><b>More pages:</b> weekday × hour, service quality, restocking</summary>
+
+![Weekday x hour](images/dashboard_weekday_hour.png)
+
+![Service quality](images/dashboard_service_quality.png)
+
+![Restocking](images/dashboard_restocking.png)
+
+</details>
 
 ## 🛠️ How it works
 
@@ -91,7 +114,7 @@ outputs/*.csv             → loaded into Power BI (star schema + DAX measures)
 | `scripts/make_charts.py` | Creates PNG versions of the charts in `images/` |
 | `outputs/` | Created by the pipeline: star-schema tables and analysis views as CSV (not stored in the repo) |
 | `powerbi/` | Power BI guide, DAX measures and the generated `.pbip` project |
-| `images/` | Dashboard screenshots (add after building the Power BI report) |
+| `images/` | Power BI dashboard screenshots |
 
 ## ▶️ Run it yourself
 
