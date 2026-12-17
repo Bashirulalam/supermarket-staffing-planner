@@ -16,7 +16,7 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11, "text.color"
                      "axes.edgecolor": GRID, "axes.spines.top": False, "axes.spines.right": False})
 
 hourly = pd.read_csv(OUT / "v_hourly_demand.csv")
-city = {"A": "A · Yangon", "B": "B · Naypyitaw", "C": "C · Mandalay"}
+city = {"A": "A · Yangon", "B": "B · Mandalay", "C": "C · Naypyitaw"}
 
 # 1) Heatmap: workload index per branch and hour (100 = branch average)
 piv = hourly.pivot(index="branch_key", columns="hour_key", values="workload_index")

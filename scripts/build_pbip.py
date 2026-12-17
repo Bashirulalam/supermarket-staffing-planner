@@ -229,10 +229,13 @@ def mea(prop):
 
 
 def proj(field, active=False):
+    """active=True marks the field as the active one; a string renames the field in the visual."""
     e = next(iter(field.values()))
     ent, prop = e["Expression"]["SourceRef"]["Entity"], e["Property"]
     p = {"field": field, "queryRef": f"{ent}.{prop}", "nativeQueryRef": prop}
-    if active:
+    if isinstance(active, str):
+        p["displayName"] = active
+    elif active:
         p["active"] = True
     return p
 
@@ -266,14 +269,14 @@ def textbox(runs, size="11pt"):
 
 def card(measure, label):
     return {"visualType": "cardVisual",
-            "query": {"queryState": {"Data": {"projections": [proj(mea(measure))]}}},
-            "visualContainerObjects": title(label)}
+            "query": {"queryState": {"Data": {"projections": [proj(mea(measure), label)]}}}}
 
 
 def slicer(entity, prop, label):
     return {"visualType": "slicer",
             "query": {"queryState": {"Values": {"projections": [proj(col(entity, prop), True)]}}},
-            "objects": {"data": [{"properties": {"mode": lit("'Dropdown'")}}]},
+            "objects": {"data": [{"properties": {"mode": lit("'Dropdown'")}}],
+                        "header": [{"properties": {"show": lit("false")}}]},
             "visualContainerObjects": title(label)}
 
 
@@ -288,7 +291,7 @@ def chart(vtype, category, ys, label, series=None, sort_by_category=True):
     return {"visualType": vtype, "query": q, "visualContainerObjects": title(label)}
 
 
-BRANCH_COLORS = {"Yangon": "#257DE0", "Naypyitaw": "#F47230", "Mandalay": "#00B894"}
+BRANCH_COLORS = {"Yangon": "#257DE0", "Mandalay": "#F47230", "Naypyitaw": "#00B894"}  # A, B, C
 
 
 def branch_colors():
@@ -315,8 +318,8 @@ def matrix(rows, cols, value, label, heat=False):
          "query": {"queryState": {"Rows": {"projections": [proj(rows, True)]},
                                   "Columns": {"projections": [proj(cols, True)]},
                                   "Values": {"projections": [proj(value)]}}},
-         "objects": {"rowTotal": [{"properties": {"show": lit("false")}}],
-                     "columnTotal": [{"properties": {"show": lit("false")}}],
+         "objects": {"subTotals": [{"properties": {"rowSubtotals": lit("false"),
+                                                   "columnSubtotals": lit("false")}}],
                      "values": []},
          "visualContainerObjects": title(label)}
     vref = proj(value)["queryRef"]
@@ -352,9 +355,9 @@ WEEKDAY, PRODUCT = col("dim_date", "weekday_name"), col("dim_product", "product_
 def header(page, heading, sub):
     return [
         (vid(page, "title"), 24, 12, 760, 64, textbox([[(heading, True)], [(sub, False)]], "12pt")),
-        (vid(page, "s_branch"), 800, 16, 150, 60, slicer("dim_branch", "city", "Branch")),
-        (vid(page, "s_month"), 960, 16, 140, 60, slicer("dim_date", "month_name", "Month")),
-        (vid(page, "s_day"), 1110, 16, 146, 60, slicer("dim_date", "day_type", "Weekday / weekend")),
+        (vid(page, "s_branch"), 800, 10, 150, 72, slicer("dim_branch", "city", "Branch")),
+        (vid(page, "s_month"), 960, 10, 140, 72, slicer("dim_date", "month_name", "Month")),
+        (vid(page, "s_day"), 1110, 10, 146, 72, slicer("dim_date", "day_type", "Weekday / weekend")),
     ]
 
 
@@ -372,12 +375,12 @@ pages["p1_overview"] = ("Overview", header(
                     "lineStyles": [{"properties": {"showMarker": lit("true")}}]}}),
     (vid("p1", "note"), 24, 632, 1232, 64, textbox([[
         ("Key finding: ", True),
-        ("Branch B (Naypyitaw) handles 3.3× more items at 19:00 than at 16:00. "
+        ("Branch B (Mandalay) handles 3.3× more items at 19:00 than at 16:00. "
          "Moving one person from the 16:00 slot to 19:00 covers the rush without adding paid hours.", False)]])),
 ])
 
 pages["p2_staffing"] = ("Staffing heatmap", header(
-    "p2", "Branch B needs an extra person at 19:00", "Workload index: items handled vs. the branch's average hour (100 = average)") + [
+    "p2", "Mandalay (branch B) needs an extra person at 19:00", "Workload index: items handled vs. the branch's average hour (100 = average)") + [
     (vid("p2", "matrix"), 24, 92, 1232, 230, matrix(CITY, HOUR, mea("Workload Index"),
                                                     "Workload index by hour (red ≥ 130: add staff · blue ≤ 75: release staff)",
                                                     heat=True)),
