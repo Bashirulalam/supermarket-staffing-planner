@@ -2,6 +2,10 @@
 
 ## ⚡ Quick start: open the ready-made Power BI Project (5 minutes)
 
+**Fastest way:** download [`SupermarketStaffingPlanner_PowerBI.zip`](SupermarketStaffingPlanner_PowerBI.zip), unzip it to `C:\` (so you get `C:\supermarket-staffing-planner`), open `powerbi\SupermarketStaffingPlanner.pbip` and click **Refresh**. The zip contains the Power BI Project and the data it needs.
+
+To build everything yourself from the raw data:
+
 The repo contains a generator that writes a complete **Power BI Project (`.pbip`)**: data model, relationships, all DAX measures and 5 report pages.
 
 1. `python scripts/run_pipeline.py` creates the CSVs in `outputs/`
@@ -9,7 +13,7 @@ The repo contains a generator that writes a complete **Power BI Project (`.pbip`
 3. Open `SupermarketStaffingPlanner.pbip` in **Power BI Desktop** (a 2026 version; older versions may not read this report format)
 4. **Home → Transform data → Edit parameters → `OutputsFolder`**: paste the full path of your `outputs` folder **ending with a backslash**, for example `C:\Users\you\supermarket-staffing-planner\outputs\`
 5. **Close & Apply**, then **Refresh**
-6. Check the result: page *Staffing heatmap* must show **154** for Naypyitaw at 19:00, and the cards must show **2** branch-hours needing extra staff and **5** with spare staff. Page *Overview*: revenue **322,967**, transactions **1,000**, average rating **6.97**
+6. Check the result: page *Staffing heatmap* must show **154** for Mandalay at 19:00, and the cards must show **2** branch-hours needing extra staff and **5** with spare staff. Page *Overview*: revenue **322,967**, transactions **1,000**, average rating **6.97**
 7. **File → Save as** `powerbi/Supermarket_Staffing_Planner.pbix` if you want a single file, and export page screenshots to `images/dashboard_page1.png` etc.
 
 The pages are: Overview · Staffing heatmap · Weekday × hour · Service quality · Restocking.
@@ -66,7 +70,7 @@ Use one slicer row at the top of every page: **Branch**, **Month**, **Weekday / 
 ### Page 1: Overview
 - 4 KPI cards: `Revenue`, `Transactions`, `Avg Rating`, `Peak-to-Quiet Ratio`
 - Line chart: `dim_hour[hour_label]` on the x-axis, `Items Sold` as value, `dim_branch[city]` as legend
-- Short text box with the key finding: *"Branch B (Naypyitaw) handles 3.3× more items at 19:00 than at 16:00."*
+- Short text box with the key finding: *"Branch B (Mandalay) handles 3.3× more items at 19:00 than at 16:00."*
 
 ### Page 2: Staffing heatmap (the main page)
 - Matrix: rows `dim_branch[city]`, columns `dim_hour[hour_label]`, value `Workload Index` (0 decimals)
