@@ -1,12 +1,12 @@
 // =====================================================================
 // DAX measures for the Supermarket Staffing Planner
-// Create a table called _Measures (Home > Enter data > empty table) and
-// add each measure below to it (Modeling > New measure).
-// Model: fact_sales[*] -> dim_date[date_key], dim_hour[hour_key],
-//        dim_branch[branch_key], dim_product[product_key]  (all 1:*, single direction)
+// These are the same measures that are stored in
+// SupermarketStaffingPlanner.SemanticModel/model.bim (table _Measures).
+// You only need this file if you build the report by hand.
 // =====================================================================
 
-// ---------- Base measures ----------
+// ---------- Base ----------
+
 Transactions = COUNTROWS ( fact_sales )
 
 Items Sold = SUM ( fact_sales[quantity] )
@@ -19,16 +19,15 @@ Avg Rating = AVERAGE ( fact_sales[rating] )
 
 Avg Basket = DIVIDE ( [Revenue], [Transactions] )
 
-// ---------- Workload index: 100 = the branch's average opening hour ----------
-// Works for any filter on hour; keeps the branch filter, removes the hour filter.
+// ---------- Staffing ----------
+
 Avg Items per Hour (Branch) =
 AVERAGEX (
     ALLSELECTED ( dim_hour ),
     CALCULATE ( [Items Sold] )
 )
 
-Workload Index =
-DIVIDE ( [Items Sold], [Avg Items per Hour (Branch)] ) * 100
+Workload Index = DIVIDE ( [Items Sold], [Avg Items per Hour (Branch)] ) * 100
 
 Traffic Index =
 DIVIDE (
@@ -36,7 +35,6 @@ DIVIDE (
     AVERAGEX ( ALLSELECTED ( dim_hour ), CALCULATE ( [Transactions] ) )
 ) * 100
 
-// ---------- Staffing action (same thresholds as the SQL view) ----------
 Staffing Action =
 VAR idx = [Workload Index]
 RETURN
@@ -52,7 +50,10 @@ Staff Change =
 VAR idx = [Workload Index]
 RETURN IF ( ISBLANK ( idx ), BLANK (), SWITCH ( TRUE (), idx >= 130, 1, idx <= 75, -1, 0 ) )
 
-// Conditional-formatting helper for the heatmap matrix (use "Field value")
+Action Hour Index = IF ( [Staff Change] <> 0, [Workload Index] )
+
+Action = IF ( [Staff Change] <> 0, [Staffing Action] )
+
 Heatmap Colour =
 VAR idx = [Workload Index]
 RETURN
@@ -65,7 +66,8 @@ RETURN
         "#EFEFEF"
     )
 
-// ---------- KPI cards ----------
+// ---------- KPI ----------
+
 Peak Hour (Items) =
 VAR t = ADDCOLUMNS ( VALUES ( dim_hour[hour_label] ), "@items", [Items Sold] )
 RETURN MAXX ( TOPN ( 1, t, [@items], DESC ), dim_hour[hour_label] )
@@ -78,8 +80,6 @@ Peak-to-Quiet Ratio =
 VAR t = ADDCOLUMNS ( VALUES ( dim_hour[hour_key] ), "@items", [Items Sold] )
 RETURN DIVIDE ( MAXX ( t, [@items] ), MINX ( t, [@items] ) )
 
-Hours Needing Extra Staff =
-COUNTROWS ( FILTER ( VALUES ( dim_hour[hour_key] ), [Workload Index] >= 130 ) )
+Hours Needing Extra Staff = COUNTROWS ( FILTER ( CROSSJOIN ( VALUES ( dim_branch[branch_key] ), VALUES ( dim_hour[hour_key] ) ), [Workload Index] >= 130 ) )
 
-Hours With Spare Staff =
-COUNTROWS ( FILTER ( VALUES ( dim_hour[hour_key] ), [Workload Index] <= 75 ) )
+Hours With Spare Staff = COUNTROWS ( FILTER ( CROSSJOIN ( VALUES ( dim_branch[branch_key] ), VALUES ( dim_hour[hour_key] ) ), [Workload Index] <= 75 ) )
